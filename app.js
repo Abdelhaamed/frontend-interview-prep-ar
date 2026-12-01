@@ -9,7 +9,7 @@ const fmt=t=>esc(t).split(/```/).map((p,i)=>i%2?win(p):p.replace(/`([^`]+)`/g,'<
 const plain=t=>esc(t).replace(/`([^`]+)`/g,'<code dir="ltr">$1</code>');
 const ST=Object.assign({read:{},pos:{},star:{},last:null},JSON.parse(localStorage.getItem('qb2')||'{}'));
 const save=()=>localStorage.setItem('qb2',JSON.stringify(ST));
-const TABS=[['browse','الأسئلة'],['read','اقرا وذاكر'],['mcq','اختيارات'],['scen','سيناريوهات']];
+const TABS=[['browse','الأسئلة'],['study','ذاكر']],SUBS=[['read','اقرا وذاكر'],['mcq','اختيارات'],['scen','سيناريوهات']];
 let S={tab:'browse',topic:'',level:'',q:'',type:'',starOnly:false,lim:10,idx:0,msg:'',focus:false};
 const TYPE=x=>x.topic==='مشروعك والسلوكي'?'HR':x.topic===SCEN?'سيناريو':'فني';
 const LV=['مبتدئ','متوسط','متقدم'],dots=l=>{const n=LV.indexOf(l)+1;return `<span class="dots" aria-hidden="true">${[1,2,3].map(i=>`<b class="${i>n?'o':''}"></b>`).join('')}</span>`},lvl=l=>`<span class="lvl">${dots(l)}${l}</span>`;
@@ -17,7 +17,7 @@ const pool=t=>t==='read'?ALL.filter(x=>x.kind==='qa'&&x.topic!==SCEN):t==='mcq'?
 const filt=l=>l.filter(x=>(!S.topic||x.topic===S.topic)&&(!S.sub||x.sub===S.sub)&&(!S.level||x.level===S.level)&&(!S.type||TYPE(x)===S.type)&&(!S.starOnly||ST.star[x.id])&&(!S.q||JSON.stringify(x).toLowerCase().includes(S.q.toLowerCase())));
 const isRead=x=>!!ST.read[x.id];const say=x=>x.say||x.short;
 function chrome(){const n=ALL.filter(isRead).length;$('progtxt').textContent=`قريت ${n} من ${ALL.length} · فاضل ${ALL.length-n}`;
- document.body.classList.toggle('focus',S.focus);const b=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${l}</button>`).join('');$('nav').innerHTML=b;$('mtab').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${l.replace(' وذاكر','')}</button>`).join('')}
+ document.body.classList.toggle('focus',S.focus);const on=k=>k==='browse'?S.tab==='browse':S.tab!=='browse',go=k=>k==='study'?(S.lt||'read'):k;const b=TABS.map(([k,l])=>`<button type="button" data-tab="${go(k)}" ${on(k)?'aria-current="page"':''}>${l}</button>`).join('');$('nav').innerHTML=b;$('mtab').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${go(k)}" ${on(k)?'aria-current="page"':''}>${l}</button>`).join('')}
 function topicsOf(l){const m={};l.forEach(x=>m[x.topic]=(m[x.topic]||0)+1);const o={};Object.keys(m).sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)}).forEach(k=>o[k]=m[k]);return o}
 const TILE={HTML:['<>','t4'],TypeScript:['TS','t0'],'Redux و Zustand':['Rx','t7'],'TanStack Query':['TQ','t3'],'REST APIs':['API','t3'],Testing:['Te','t5'],Vite:['Vi','t2'],'Core Web Vitals':['CW','t4'],'CI/CD':['CI','t5'],'i18n و RTL':['Aع','t6'],Git:['Gt','t7'],JavaScript:['JS','t0'],React:['Re','t1'],Hooks:['Hk','t2'],CSS:['#','t2'],'أدوات وجودة':['QA','t5'],'إدارة الحالة':['St','t7'],'الأداء':['Pf','t4'],'جلب البيانات':['API','t3'],'حالات واقعية':['؟','t6'],'مشروعك والسلوكي':['HR','t5'],'مصادر السوق':['Mk','t6']};
 const tile=t=>{const x=TILE[t]||[t.slice(0,2),'t7'];return `<span class="tile ${x[1]}" aria-hidden="true">${x[0]}</span>`};
@@ -70,7 +70,7 @@ function viewScen(l,x){const P=pool('scen');
 function viewReader(){const l=filt(pool(S.tab));if(!l.length)return '<p>مفيش أسئلة</p>';S.idx=Math.max(0,Math.min(S.idx,l.length-1));const x=l[S.idx];ST.pos[S.tab]=x.id;ST.last={tab:S.tab,id:x.id};save();
  return S.tab==='read'?viewStudy(l,x):S.tab==='mcq'?viewMcq(l,x):viewScen(l,x)}
 const ORDER=['HTML','CSS','JavaScript','TypeScript','React','Hooks','Redux و Zustand','TanStack Query','REST APIs','Testing','Vite','Core Web Vitals','الأداء','CI/CD','i18n و RTL','Git','إدارة الحالة','جلب البيانات','أدوات وجودة','مصادر السوق','مشروعك والسلوكي','حالات واقعية'];
-function render(focus){chrome();document.querySelector('.frame').classList.toggle('ruled',false);const a=$('app');a.innerHTML=S.tab==='browse'?viewBrowse():viewReader();if(focus){const h=$('rq');(h||a).focus({preventScroll:false})}}
+function render(focus){chrome();document.querySelector('.frame').classList.toggle('ruled',false);const a=$('app');if(S.tab!=='browse')S.lt=S.tab;const sb=S.tab==='browse'?'':`<div class="filters subtabs" role="group" aria-label="أقسام المذاكرة">${SUBS.map(([k,l])=>`<button type="button" class="chip k big" data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div>`;a.innerHTML=sb+(S.tab==='browse'?viewBrowse():viewReader());if(focus){const h=$('rq');(h||a).focus({preventScroll:false})}}
 function setTab(t){S.msg='';S.tab=t;S.topic='';S.sub='';S.level='';S.q='';S.idx=0;S.qi=0;S.flip=false;if(t==='read'||t==='mcq'||t==='scen'){const l=filt(pool(t)),p=ST.pos[t],i=l.findIndex(x=>x.id===p);S.idx=i>0?i:0}render(true)}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.type!==undefined){S.type=S.type===t.dataset.type?'':t.dataset.type;return render()}
