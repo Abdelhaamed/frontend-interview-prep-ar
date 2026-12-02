@@ -51,18 +51,18 @@ function viewStudy(l,x){const P=pool('read'),sl=filt(P);
  return hero('اقرا',`وذاكر`,'اقرا السؤال، وبعده الإجابة اللي تقولها. من غير ما تكتب حاجة.',`<button type="button" class="tb fm" data-focus="1" aria-pressed="${S.focus}">وضع التركيز</button>`,1)+
  `<div class="strip k"><span class="chip navy">سؤال ${S.idx+1} من ${l.length}</span><span class="track big"><i style="width:${(S.idx+1)/l.length*100}%"></i></span></div>
  <div class="row2"><div class="reader"><div class="filters mobonly">${topicChips(P)}</div>${S.msg?`<div class="celeb k" role="status">${S.msg}</div>`:''}
- <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="qn">سؤال ${S.idx+1}</span><span class="tag">${x.topic}</span>${lvl(x.level)}<span class="tools">${starB(x)}<button type="button" class="tb" data-listen="${x.id}">استمع</button></span></div>
+ <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="qn">سؤال ${S.idx+1}</span><span class="tag">${x.topic}</span>${lvl(x.level)}<span class="tools">${starB(x)}</span></div>
  <h2 id="rq" tabindex="-1">${plain(x.q)}</h2>${bodyOf(x)}
  <button type="button" class="bigb k ${isRead(x)?'done':''}" data-next="1">${isRead(x)?'✓ اتقرا، التالي':'خلصت القراءة، التالي'} ←</button><button type="button" class="prevl k" data-go="-1" ${S.idx===0?'disabled':''}>→ السابق</button></article>
  <p class="hint">تقدر تستخدم الأسهم يمين وشمال على الكيبورد.</p></div>
  <aside class="box slist" aria-label="قائمة الأسئلة"><h2 class="k"><span>قائمة الأسئلة</span><span class="chip">${sl.length} سؤال</span></h2><label class="sr" for="q">بحث</label><input id="q" type="search" placeholder="ابحث في الأسئلة..." value="${esc(S.q)}">${topicChips(P)}<div class="sl">${list}</div><div class="sfoot k"><small>تقدمك ${n} من ${sl.length}</small><span class="track"><i style="width:${n/Math.max(1,sl.length)*100}%"></i></span></div></aside></div>`}
 function viewMcq(l,x){const P=pool('mcq');
  return hero('اختيار من متعدد',`${P.length} سؤال MCQ`,'اختار إجابة واحدة، وراجع التفسير تحت كل اختيار قبل ما تكمل.')+topicChips(P)+`<p class="hint" role="status" aria-live="polite">سؤال ${S.idx+1} من ${l.length}</p>
- <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="qn">سؤال ${S.idx+1}</span><span class="tag g">${x.topic}</span>${lvl(x.level)}<span class="tools">${starB(x)}<button type="button" class="tb" data-listen="${x.id}">استمع</button></span></div><h2 id="rq" tabindex="-1">${plain(x.q)}</h2>${bodyOf(x)}
+ <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="qn">سؤال ${S.idx+1}</span><span class="tag g">${x.topic}</span>${lvl(x.level)}<span class="tools">${starB(x)}</span></div><h2 id="rq" tabindex="-1">${plain(x.q)}</h2>${bodyOf(x)}
  <div class="nav2 k tipn"><span class="tip"><b>قول كده في الانترفيو:</b> ${plain(x.say)}</span><span class="nb"><button type="button" class="prev" data-go="-1" ${S.idx===0?'disabled':''}>السابق</button><button type="button" class="read ${isRead(x)?'done':''}" data-next="1">${isRead(x)?'✓ اتقرا، التالي':'✓ خلصت، التالي'}</button></span></div></article>`}
 function viewScen(l,x){const P=pool('scen');
  return hero('سيناريوهات واقعية',`${P.length} سيناريو`,'مواقف حقيقية بتحصل في الشغل، وتتصرف إزاي من غير ما تتلخبط.')+`<p class="hint" role="status" aria-live="polite">سيناريو ${S.idx+1} من ${l.length}</p>
- <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="tag">حالات واقعية</span>${lvl(x.level)}<span class="tools">${starB(x)}<button type="button" class="tb" data-listen="${x.id}">استمع</button></span></div><h2 id="rq" tabindex="-1">${plain(x.q)}</h2>
+ <article class="sheet slide" aria-labelledby="rq"><div class="qtop k"><span class="tag">حالات واقعية</span>${lvl(x.level)}<span class="tools">${starB(x)}</span></div><h2 id="rq" tabindex="-1">${plain(x.q)}</h2>
  <div class="two"><div class="rg"><b class="k">✓ الرد الصح تقوله كده</b><p>${fmt(say(x))}</p></div>${x.mistake?`<div class="rb"><b class="k">✕ اوعى تقول كده</b><p>${fmt(x.mistake)}</p></div>`:''}</div>
  <div class="sec">الشرح</div><div>${fmt(x.explain||'')}</div>${x.follow?`<div class="sec">ممكن يسألك بعدها</div><div>${fmt(x.follow)}</div>`:''}
  <h3 class="sec k" style="margin-top:22px">قائمة الـ ${P.length} سيناريو</h3><div class="sgrid">${P.map((z,i)=>`<button type="button" class="sr2 ${z.id===x.id?'cur':''}" data-open="${z.id}"><span class="sn k">${i+1}</span><span>${plain(z.q)}</span><i class="${isRead(z)?'on':''}" aria-label="${isRead(z)?'اتقرا':''}"></i></button>`).join('')}</div>
@@ -77,8 +77,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.staronly){S.starOnly=!S.starOnly;return render()}
  if(t.dataset.star){const id=t.dataset.star;ST.star[id]?delete ST.star[id]:ST.star[id]=1;save();return render()}
  if(t.dataset.focus){S.focus=!S.focus;return render()}
- if(t.dataset.listen){const x=ALL.find(z=>z.id===t.dataset.listen);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(say(x).replace(/```[\s\S]*?```/g,''));u.lang='ar-EG';speechSynthesis.speak(u);return}
- if(t.dataset.copy){const w=t.closest('.win').querySelector('pre').innerText;navigator.clipboard&&navigator.clipboard.writeText(w);t.textContent='اتنسخ';return}
+  if(t.dataset.copy){const w=t.closest('.win').querySelector('pre').innerText;navigator.clipboard&&navigator.clipboard.writeText(w);t.textContent='اتنسخ';return}
  if(t.dataset.tab)return setTab(t.dataset.tab);
  if(t.dataset.sub!==undefined){S.sub=S.sub===t.dataset.sub?'':t.dataset.sub;S.idx=0;return render()}
  if(t.dataset.topic!==undefined){S.sub='';S.topic=S.topic===t.dataset.topic?'':t.dataset.topic;S.idx=0;return render()}
